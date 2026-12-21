@@ -85,6 +85,9 @@ def check_typed_field(spec, where, r: Report, objects: dict, allowed: set):
         ot = spec.get("object_type")
         if ot not in objects:
             r.err(f"{where}: object_type '{ot}' is not a declared object type")
+    card = spec.get("cardinality")
+    if card is not None and card not in {"one", "many"}:
+        r.err(f"{where}: cardinality must be 'one' or 'many'")
 
 
 def validate(o: dict) -> Report:
@@ -252,6 +255,8 @@ def fmt_field(spec) -> str:
     if not isinstance(spec, dict):
         return "?"
     t = spec.get("type", "?")
+    if spec.get("cardinality") == "many":
+        t = "many " + t
     if t == "enum":
         t = "enum(" + "|".join(map(str, spec.get("values", []))) + ")"
     if t == "object":

@@ -66,6 +66,18 @@ Properties, parameters, inputs, and outputs use one of:
 (optional `items`), `json`, and — for parameters, inputs, and outputs only — `object` (needs
 `object_type`).
 
+## Cardinality
+
+Any property may set `cardinality: one` (default) or `cardinality: many`. It says whether a new value
+**replaces** the old one (where someone lives, a ticket's status) or is **added** next to it (skills,
+tags, allergies). Agents that write facts should use it to decide what a new value supersedes, instead
+of guessing from how similar two sentences look.
+
+```yaml
+location: { type: string }                       # one: a move replaces the old city
+skills:   { type: array, cardinality: many }     # many: a new skill is added
+```
+
 ## Edit operations
 
 `create`, `modify`, `delete` (need `object_type`; `properties` must exist on it), and `link`, `unlink`
