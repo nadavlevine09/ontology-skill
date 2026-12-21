@@ -1,0 +1,55 @@
+# Starter ontology. Replace every <...> and delete what you don't need.
+# Format reference: references/schema.md
+version: 1
+domain: <Domain name>
+description: <One sentence on what this domain covers.>
+
+object_types:
+  <ObjectA>:
+    description: <What real-world thing this is.>
+    primary_key: id
+    title_property: name
+    source: { kind: <postgres|csv|api|file>, ref: <table / path / endpoint> }
+    properties:
+      id:   { type: string, required: true }
+      name: { type: string, required: true }
+      status: { type: enum, values: [<a>, <b>] }
+
+  <ObjectB>:
+    description: <...>
+    primary_key: id
+    title_property: id
+    source: { kind: <...>, ref: <...> }
+    properties:
+      id:         { type: string, required: true }
+      object_a_id: { type: string, required: true }
+
+link_types:
+  <a_to_b>:
+    from: <ObjectA>
+    to: <ObjectB>
+    cardinality: one_to_many
+    via: <ObjectB>.object_a_id
+
+action_types:
+  <do_something>:
+    description: <What the action does, in one line.>
+    parameters:
+      target: { type: object, object_type: <ObjectA>, required: true }
+    preconditions:
+      - <Rule that must be true first>
+    edits:
+      - { object_type: <ObjectA>, operation: modify, properties: [status] }
+    side_effects: []
+    requires_approval: true
+
+functions:
+  <compute_something>:
+    description: <A value the model must not compute by hand.>
+    inputs:
+      target: { type: object, object_type: <ObjectA> }
+    output: { type: number }
+    implementation: <path/to/script.py or SQL>
+
+glossary:
+  <synonym>: <ObjectA>

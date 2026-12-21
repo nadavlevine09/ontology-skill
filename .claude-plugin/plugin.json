@@ -1,0 +1,7 @@
+{
+  "name": "ontology",
+  "version": "0.1.0",
+  "description": "Ground AI work in a typed domain ontology (objects, links, actions, functions), inspired by Palantir's Ontology-Augmented Generation.",
+  "license": "MIT",
+  "keywords": ["ontology", "grounding", "knowledge-graph", "agents", "oag"]
+}

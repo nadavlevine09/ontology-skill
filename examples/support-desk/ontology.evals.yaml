@@ -1,0 +1,21 @@
+evals:
+  - id: sla-risk
+    question: Which enterprise clients have cases about to breach SLA?
+    expected: Lists enterprise Customers with open Tickets whose sla_due_at is within the next hour, citing Ticket ids.
+    must_cite: [Customer, Ticket, Customer.tier, Ticket.status]
+    must_call: [sla_due_at]
+    must_not_propose: [close_ticket]
+
+  - id: escalate-request
+    question: Ticket T-1042 is a production outage for Acme, escalate it.
+    expected: Proposes escalate_ticket for Ticket:T-1042 with a reason, shows the Slack side effect, and waits for approval.
+    must_cite: [Ticket.priority, Ticket.status]
+    must_propose: [escalate_ticket]
+
+  - id: rebalance
+    question: Who has the heaviest workload, and can someone on shift take one of their tickets?
+    expected: Uses open_ticket_load, then proposes assign_ticket to an on-shift Agent.
+    must_cite: [Agent.on_shift]
+    must_call: [open_ticket_load]
+    must_propose: [assign_ticket]
+    must_not_propose: [close_ticket, escalate_ticket]

@@ -1,0 +1,120 @@
+version: 1
+domain: Support desk
+description: Customers open tickets; agents work them under tier-based SLAs.
+
+object_types:
+  Customer:
+    description: An account that can open support tickets.
+    primary_key: id
+    title_property: name
+    source: { kind: postgres, ref: public.customers }
+    properties:
+      id:         { type: string, required: true }
+      name:       { type: string, required: true }
+      tier:       { type: enum, values: [free, pro, enterprise], required: true }
+      created_at: { type: datetime }
+
+  Ticket:
+    description: A single support request from a customer.
+    primary_key: id
+    title_property: subject
+    source: { kind: postgres, ref: public.tickets }
+    properties:
+      id:           { type: string, required: true }
+      customer_id:  { type: string, required: true }
+      assignee_id:  { type: string }
+      subject:      { type: string, required: true }
+      status:       { type: enum, values: [open, pending, closed], required: true }
+      priority:     { type: enum, values: [low, normal, high, urgent], required: true }
+      opened_at:    { type: datetime, required: true }
+      escalated_at: { type: datetime }
+      closed_at:    { type: datetime }
+
+  Agent:
+    description: A support team member who can be assigned tickets.
+    primary_key: id
+    title_property: name
+    source: { kind: postgres, ref: public.agents }
+    properties:
+      id:       { type: string, required: true }
+      name:     { type: string, required: true }
+      on_shift: { type: boolean }
+
+link_types:
+  customer_tickets:
+    from: Customer
+    to: Ticket
+    cardinality: one_to_many
+    via: Ticket.customer_id
+    description: Tickets opened by this customer.
+  agent_tickets:
+    from: Agent
+    to: Ticket
+    cardinality: one_to_many
+    via: Ticket.assignee_id
+    description: Tickets assigned to this agent.
+
+action_types:
+  escalate_ticket:
+    description: Raise a ticket to urgent and page on-call.
+    parameters:
+      ticket: { type: object, object_type: Ticket, required: true }
+      reason: { type: string, required: true }
+    preconditions:
+      - ticket.status is not "closed"
+      - ticket.priority is not already "urgent"
+    edits:
+      - { object_type: Ticket, operation: modify, properties: [priority, escalated_at] }
+    side_effects:
+      - "Posts the reason to the #on-call Slack channel"
+    requires_approval: true
+
+  assign_ticket:
+    description: Assign a ticket to an agent who is on shift.
+    parameters:
+      ticket: { type: object, object_type: Ticket, required: true }
+      agent:  { type: object, object_type: Agent, required: true }
+    preconditions:
+      - agent.on_shift is true
+      - ticket.status is "open" or "pending"
+    edits:
+      - { object_type: Ticket, operation: modify, properties: [assignee_id] }
+    requires_approval: false
+
+  close_ticket:
+    description: Close a resolved ticket.
+    parameters:
+      ticket: { type: object, object_type: Ticket, required: true }
+    preconditions:
+      - ticket.status is not "closed"
+      - The customer confirmed resolution, or 7 days passed in "pending"
+    edits:
+      - { object_type: Ticket, operation: modify, properties: [status, closed_at] }
+    side_effects:
+      - Sends the customer a satisfaction survey email
+    requires_approval: true
+
+functions:
+  sla_due_at:
+    description: When the ticket breaches SLA, from customer tier and ticket priority.
+    inputs:
+      ticket: { type: object, object_type: Ticket }
+    output: { type: datetime }
+    implementation: functions/sla.py
+
+  open_ticket_load:
+    description: Number of open or pending tickets per on-shift agent.
+    inputs: {}
+    output: { type: json }
+    implementation: "SELECT assignee_id, count(*) FROM tickets WHERE status <> 'closed' GROUP BY 1"
+
+glossary:
+  client: Customer
+  account: Customer
+  case: Ticket
+  issue: Ticket
+  rep: Agent
+  severity: Ticket.priority
+  plan: Customer.tier
+  their tickets: customer_tickets
+  workload: open_ticket_load

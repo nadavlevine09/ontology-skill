@@ -1,0 +1,11 @@
+{
+  "name": "ontology-skill",
+  "owner": { "name": "ontology-skill maintainers" },
+  "plugins": [
+    {
+      "name": "ontology",
+      "source": "./",
+      "description": "Ground AI work in a typed domain ontology (objects, links, actions, functions), inspired by Palantir's Ontology-Augmented Generation."
+    }
+  ]
+}
