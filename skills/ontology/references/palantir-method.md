@@ -59,7 +59,7 @@ Evidence is promising but mostly preprints and vendor-adjacent; treat numbers as
 - **Ontology-coupled enterprise agents (preprint, 2026).** 1,800 runs across five industries and three LLMs;
   ontology-grounded agents beat ungrounded ones on metric accuracy, regulatory compliance, and role
   consistency, with the biggest gains where the model's built-in knowledge is weakest. Single author.
-  https://arxiv.org/html/2604.00555v1
+  https://arxiv.org/abs/2604.00555
 - **Industrial asset operations (preprint, 2026).** On AssetOpsBench scenarios: tool-augmented LLM baseline
   ~65%, LLM-written Cypher over a knowledge graph ~82–83%, deterministic graph handlers ~99%. The lesson:
   much of the gain comes from the structured layer itself, which is the argument for functions over
