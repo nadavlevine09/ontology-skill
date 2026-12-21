@@ -43,6 +43,8 @@ Goal: a small, correct `ontology.yaml`. Ten accurate object types beat fifty gue
    SQL, or command). The model calls these instead of computing in its head.
 6. **Write the glossary.** Map the words people actually use ("account", "client", "org") to one canonical
    type or property. This is what stops the model from treating synonyms as different things.
+   While you're at it, mark each property `cardinality: many` if it holds a list, and
+   `stale_after_days: N` if its real-world value changes over time.
 7. **Validate** and fix every error:
    ```bash
    uv run skills/ontology/scripts/ontology.py validate ontology.yaml
@@ -60,7 +62,9 @@ Use for every answer or change in a modeled domain.
    If a term maps to nothing, stop and say so (see Mode 3). Don't guess.
 2. **Retrieve real objects.** Fetch them from the declared `source` (query the DB, read the file, call the
    API). Use only properties that exist in the ontology. Every fact you state should trace to an object you
-   actually fetched — cite it as `Type:primary_key` (e.g. `Ticket:T-1042`).
+   actually fetched — cite it as `Type:primary_key` (e.g. `Ticket:T-1042`). If a property has
+   `stale_after_days` and the value hasn't been confirmed within that window, say it may be outdated
+   and check before relying on it.
 3. **Traverse links** instead of guessing relationships. "Customer's open tickets" = follow
    `customer_tickets`, then filter by `status`.
 4. **Compute with functions.** For any number, date, ranking, or rule check that has a declared function,

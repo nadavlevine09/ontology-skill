@@ -88,6 +88,9 @@ def check_typed_field(spec, where, r: Report, objects: dict, allowed: set):
     card = spec.get("cardinality")
     if card is not None and card not in {"one", "many"}:
         r.err(f"{where}: cardinality must be 'one' or 'many'")
+    stale = spec.get("stale_after_days")
+    if stale is not None and (not isinstance(stale, int) or isinstance(stale, bool) or stale <= 0):
+        r.err(f"{where}: stale_after_days must be a positive whole number of days")
 
 
 def validate(o: dict) -> Report:

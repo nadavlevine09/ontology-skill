@@ -78,6 +78,19 @@ location: { type: string }                       # one: a move replaces the old 
 skills:   { type: array, cardinality: many }     # many: a new skill is added
 ```
 
+## Staleness
+
+Facts about the real world expire. Any property may set `stale_after_days: N`: after N days without
+being restated or reconfirmed, agents should treat the value as possibly outdated and check it before
+relying on it, instead of stating it as current. Leave it off for values that don't change (names,
+birthdays, past awards).
+
+```yaml
+location: { type: string, stale_after_days: 180 }   # re-check where someone lives every ~6 months
+status:   { type: string, stale_after_days: 30 }    # application status moves fast
+name:     { type: string }                          # never goes stale
+```
+
 ## Edit operations
 
 `create`, `modify`, `delete` (need `object_type`; `properties` must exist on it), and `link`, `unlink`
