@@ -18,14 +18,14 @@ Why this works, what Palantir actually does, and the research behind it:
 As a plugin (from Claude Code):
 
 ```
-/plugin marketplace add <your-github-user>/ontology-skill
+/plugin marketplace add nadavlevine09/ontology-skill
 /plugin install ontology@ontology-skill
 ```
 
 Or copy the skill folder:
 
 ```bash
-git clone https://github.com/<your-github-user>/ontology-skill
+git clone https://github.com/nadavlevine09/ontology-skill
 cp -r ontology-skill/skills/ontology ~/.claude/skills/
 ```
 
@@ -60,6 +60,9 @@ without approval, and actions with no evals.
 
 [`examples/support-desk/`](examples/support-desk/) — customers, tickets, agents, three actions, two
 functions, a glossary, and evals.
+
+Full projects built this way: [heat-ontology](https://github.com/nadavlevine09/heat-ontology) (New York heat-outage inspections, measured on real city data)
+and [ContextKeeper](https://github.com/nadavlevine09/contextkeeper/blob/main/docs/ONTOLOGY_CASE_STUDY.md) (an AI memory tool).
 
 ## Layout
 
